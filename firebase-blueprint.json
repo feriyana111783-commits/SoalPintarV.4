@@ -1,0 +1,1306 @@
+{
+  "entities": {
+    "SystemSettings": {
+      "title": "SystemSettings",
+      "description": "Global platform configuration including the single primary administrator and allowlist mode.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Settings document identifier (e.g. primary)."
+        },
+        "primaryAdminEmail": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 160,
+          "description": "Single primary administrator Google email (lowercase)."
+        },
+        "allowlistEnabled": {
+          "type": "boolean",
+          "description": "Enforces Google Sign-In allowlist gating."
+        },
+        "migrationApproved": {
+          "type": "boolean",
+          "description": "Tracks explicit administrator approval before migrating legacy data."
+        },
+        "schoolName": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "School or institution display name."
+        },
+        "updatedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of last administrator update."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["id", "primaryAdminEmail", "allowlistEnabled", "migrationApproved", "schoolName", "updatedByUid", "createdAt", "updatedAt"]
+    },
+    "AllowedAccount": {
+      "title": "AllowedAccount",
+      "description": "Google account entry authorized by the primary administrator to access SoalPintar.ai.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Normalized email slug identifier."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 160,
+          "description": "Allowed Google email address (lowercase)."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Teacher or supervisor display name."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin", "pengawas", "guru", "Guru Mapel", "Admin Sekolah", "Pengawas"],
+          "description": "Assigned role for allowlisted account."
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Whether this allowlist entry is currently enabled."
+        },
+        "addedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Primary admin UID who approved this account."
+        },
+        "primaryAdminEmail": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Optional lowercase primary admin email for multi-device allowlist queries."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["id", "email", "displayName", "role", "isActive", "addedByUid", "createdAt", "updatedAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile with RBAC role and active status.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 160,
+          "description": "Verified user email address (lowercase)."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Public display name."
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional avatar URL."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin", "pengawas", "guru", "Admin Utama", "Admin Sekolah", "Guru Mapel", "Pengawas"],
+          "description": "Verified application role."
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Whether the user profile is active."
+        },
+        "primaryAdminEmail": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Optional lowercase primary admin email for admin user-list queries."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["uid", "email", "displayName", "role", "isActive", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated PII document storing sensitive account metadata.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase Auth UID."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 160,
+          "description": "User email address (PII)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["uid", "email", "createdAt", "updatedAt"]
+    },
+    "StudentRecord": {
+      "title": "StudentRecord",
+      "description": "Registered exam participant record.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique student document ID."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of creator/owner."
+        },
+        "primaryAdminEmail": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Optional lowercase primary admin email for shared school access."
+        },
+        "sharedEmails": {
+          "type": "array",
+          "description": "Optional allowlisted lowercase emails authorized to read/sync this record."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Student full name."
+        },
+        "nisn": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Student NISN or exam ID."
+        },
+        "kelas": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50,
+          "description": "Student class."
+        },
+        "ruang": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Exam room assignment."
+        },
+        "sesi": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Exam session assignment."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Aktif", "Nonaktif"],
+          "description": "Participant active status."
+        },
+        "absen": {
+          "type": "string",
+          "maxLength": 30,
+          "description": "Optional student attendance number."
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Optional student contact email."
+        },
+        "gender": {
+          "type": "string",
+          "enum": ["", "L", "P"],
+          "description": "Optional student gender code."
+        },
+        "accessCode": {
+          "type": "string",
+          "maxLength": 12,
+          "description": "Optional 7-digit exam login access code."
+        },
+        "source": {
+          "type": "string",
+          "enum": ["manual", "excel"],
+          "description": "Origin of participant entry."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["id", "ownerId", "name", "nisn", "kelas", "ruang", "sesi", "status", "createdAt", "updatedAt"]
+    },
+    "QuestionBank": {
+      "title": "QuestionBank",
+      "description": "Question package stored in Cloud Firestore.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique question bank identifier."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of bank owner."
+        },
+        "primaryAdminEmail": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Optional lowercase primary admin email for shared school access."
+        },
+        "sharedEmails": {
+          "type": "array",
+          "description": "Optional allowlisted lowercase emails authorized to read/sync this bank."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180,
+          "description": "Package title."
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Subject name."
+        },
+        "grade": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Target grade level."
+        },
+        "topic": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Curriculum topic."
+        },
+        "questionCount": {
+          "type": "number",
+          "description": "Total number of questions."
+        },
+        "questions": {
+          "type": "array",
+          "description": "Native list of question objects (bounded max 100 items)."
+        },
+        "googleFormUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Linked Google Form responder URL."
+        },
+        "googleFormEditUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional Google Form edit URL."
+        },
+        "driveFolderUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional linked Google Drive folder URL."
+        },
+        "formId": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Optional linked Google Form ID."
+        },
+        "batchCode": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Optional question generation batch code."
+        },
+        "optionCount": {
+          "type": "number",
+          "description": "Optional default option count for multiple choice questions."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["draft", "published", "archived"],
+          "description": "Lifecycle status (archived is terminal)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["id", "ownerId", "title", "subject", "grade", "topic", "questionCount", "questions", "googleFormUrl", "status", "createdAt", "updatedAt"]
+    },
+    "QuestionBankItem": {
+      "title": "QuestionBankItem",
+      "description": "Full question item stored as a native Firestore document in /questionBanks/{bankId}/items/{itemId}.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique question item identifier."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase Auth UID matching parent question bank."
+        },
+        "primaryAdminEmail": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Optional lowercase primary admin email for shared school access."
+        },
+        "sharedEmails": {
+          "type": "array",
+          "description": "Optional allowlisted lowercase emails authorized to read/sync this item."
+        },
+        "number": {
+          "type": "number",
+          "description": "Question display number."
+        },
+        "type": {
+          "type": "string",
+          "enum": ["pilihan_ganda", "pgk_mcma", "pgk_kategori", "isian", "uraian"],
+          "description": "Question format type."
+        },
+        "stimulus": {
+          "type": "string",
+          "maxLength": 4000,
+          "description": "Optional reading stimulus or passage."
+        },
+        "question": {
+          "type": "string",
+          "maxLength": 4000,
+          "description": "Question prompt text."
+        },
+        "options": {
+          "type": "array",
+          "description": "Native list of multiple choice options (bounded max 6)."
+        },
+        "categoryLabels": {
+          "type": "array",
+          "description": "Optional category labels for pgk_kategori questions (bounded max 6)."
+        },
+        "statements": {
+          "type": "array",
+          "description": "Optional statements for pgk_kategori questions (bounded max 20)."
+        },
+        "correctAnswer": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Correct answer key."
+        },
+        "explanation": {
+          "type": "string",
+          "maxLength": 4000,
+          "description": "Answer explanation / pembahasan."
+        },
+        "cognitiveLevel": {
+          "type": "string",
+          "maxLength": 32,
+          "description": "Cognitive level tag (e.g. C1-C6)."
+        },
+        "points": {
+          "type": "number",
+          "description": "Question score weight."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["id", "ownerId", "number", "type", "stimulus", "question", "options", "categoryLabels", "statements", "correctAnswer", "explanation", "cognitiveLevel", "points", "createdAt", "updatedAt"]
+    },
+    "ExamSession": {
+      "title": "ExamSession",
+      "description": "Exam room configuration and active token state.",
+      "type": "object",
+      "properties": {
+        "token": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 32,
+          "pattern": "^[A-Z0-9_\\-]+$",
+          "description": "Uppercase room token code."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of exam owner."
+        },
+        "primaryAdminEmail": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Optional lowercase primary admin email for shared school access."
+        },
+        "sharedEmails": {
+          "type": "array",
+          "description": "Optional allowlisted lowercase emails authorized to read/sync this exam."
+        },
+        "quizTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180,
+          "description": "Exam session title."
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Exam subject."
+        },
+        "grade": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Target grade."
+        },
+        "totalQuestions": {
+          "type": "number",
+          "description": "Number of exam questions."
+        },
+        "durationMinutes": {
+          "type": "number",
+          "description": "Exam duration in minutes."
+        },
+        "maxViolations": {
+          "type": "number",
+          "description": "Maximum allowed anti-cheat violations."
+        },
+        "waitingRoomEnabled": {
+          "type": "boolean",
+          "description": "Whether waiting room gate is active."
+        },
+        "isExamStarted": {
+          "type": "boolean",
+          "description": "Whether exam start signal has been triggered."
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Whether room token is active."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["scheduled", "active", "finished"],
+          "description": "Exam lifecycle state (finished is terminal)."
+        },
+        "expiryDateTime": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Optional ISO expiration timestamp string."
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Optional exam session label (e.g. ASAS)."
+        },
+        "googleFormUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Linked Google Form URL."
+        },
+        "googleFormEditUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional Google Form edit URL."
+        },
+        "driveFolderUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional Google Drive folder URL."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["token", "ownerId", "quizTitle", "subject", "grade", "totalQuestions", "durationMinutes", "maxViolations", "waitingRoomEnabled", "isExamStarted", "isActive", "status", "expiryDateTime", "googleFormUrl", "createdAt", "updatedAt"]
+    },
+    "ExamResult": {
+      "title": "ExamResult",
+      "description": "Student exam score and completion outcome linked to an exam.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique exam result identifier."
+        },
+        "examId": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 32,
+          "pattern": "^[A-Z0-9_\\-]+$",
+          "description": "Referenced exam token ID."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner UID matching parent exam."
+        },
+        "primaryAdminEmail": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Optional lowercase primary admin email for shared school access."
+        },
+        "sharedEmails": {
+          "type": "array",
+          "description": "Optional allowlisted lowercase emails authorized to read/sync this result."
+        },
+        "studentName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Student full name."
+        },
+        "nisn": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Student NISN or ID."
+        },
+        "kelas": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50,
+          "description": "Student class."
+        },
+        "token": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 32,
+          "pattern": "^[A-Z0-9_\\-]+$",
+          "description": "Exam token."
+        },
+        "score": {
+          "type": "number",
+          "description": "Earned numeric score."
+        },
+        "maxScore": {
+          "type": "number",
+          "description": "Maximum possible score."
+        },
+        "percentage": {
+          "type": "number",
+          "description": "Percentage score 0-100."
+        },
+        "statusKetuntasan": {
+          "type": "string",
+          "enum": ["Tuntas", "Belum Tuntas"],
+          "description": "Completion status."
+        },
+        "violations": {
+          "type": "number",
+          "description": "Recorded anti-cheat violations count."
+        },
+        "absen": {
+          "type": "string",
+          "maxLength": 30,
+          "description": "Optional student attendance number."
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Optional student email."
+        },
+        "formId": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Optional linked Google Form ID."
+        },
+        "formTitle": {
+          "type": "string",
+          "maxLength": 180,
+          "description": "Optional linked form or exam title."
+        },
+        "submittedTimestamp": {
+          "type": "number",
+          "description": "Optional numeric epoch timestamp of submission."
+        },
+        "submittedAt": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Submission display timestamp."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        }
+      },
+      "required": ["id", "examId", "ownerId", "studentName", "nisn", "kelas", "token", "score", "maxScore", "percentage", "statusKetuntasan", "violations", "submittedAt", "createdAt"]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Immutable security, login, allowlist, and anti-cheat activity log.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique log identifier."
+        },
+        "actorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID that recorded the event."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner UID for query scoping."
+        },
+        "action": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Categorized activity type."
+        },
+        "targetCollection": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Affected Firestore collection."
+        },
+        "targetId": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Affected document identifier."
+        },
+        "details": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Human-readable audit summary."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        }
+      },
+      "required": ["id", "actorUid", "ownerId", "action", "targetCollection", "targetId", "details", "createdAt"]
+    },
+    "WebAppSettings": {
+      "title": "WebAppSettings",
+      "description": "Immutable-by-default Google Apps Script Web App & Code.gs configuration managed exclusively by the Primary Admin.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Settings document identifier (primary)."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Primary admin Firebase Auth UID."
+        },
+        "webAppUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Deployed Google Apps Script Web App /exec URL."
+        },
+        "guruName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Default Drive folder / teacher name configured by admin."
+        },
+        "shuffleQuestions": {
+          "type": "boolean",
+          "description": "Default shuffle questions option."
+        },
+        "shuffleOptions": {
+          "type": "boolean",
+          "description": "Default shuffle answer options."
+        },
+        "customCodeGs": {
+          "type": "string",
+          "maxLength": 120000,
+          "description": "Exact saved Code.gs script preserved verbatim across restarts."
+        },
+        "updatedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of last primary admin update."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["id", "ownerId", "webAppUrl", "guruName", "shuffleQuestions", "shuffleOptions", "customCodeGs", "updatedByUid", "createdAt", "updatedAt"]
+    },
+    "ManualGoogleForm": {
+      "title": "ManualGoogleForm",
+      "description": "Manually linked Google Form entry synced across devices.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique manual form document ID."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of creator/owner."
+        },
+        "primaryAdminEmail": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Optional lowercase primary admin email."
+        },
+        "sharedEmails": {
+          "type": "array",
+          "description": "Optional allowlisted lowercase emails authorized to view/sync."
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180,
+          "description": "Display label of Google Form."
+        },
+        "url": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "description": "Google Form URL."
+        },
+        "timeAgo": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Optional display label."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["id", "ownerId", "label", "url", "createdAt", "updatedAt"]
+    },
+    "StudentViolation": {
+      "title": "StudentViolation",
+      "description": "Anti-cheat violation event persisted in Firestore across devices.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique violation document ID."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of recorder."
+        },
+        "primaryAdminEmail": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Optional lowercase primary admin email."
+        },
+        "sharedEmails": {
+          "type": "array",
+          "description": "Optional allowlisted lowercase emails authorized to view/sync."
+        },
+        "studentId": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Student identifier."
+        },
+        "studentName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Student full name."
+        },
+        "nisn": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Student NISN."
+        },
+        "kelas": {
+          "type": "string",
+          "maxLength": 50,
+          "description": "Student class."
+        },
+        "token": {
+          "type": "string",
+          "maxLength": 32,
+          "description": "Exam room token."
+        },
+        "roomTitle": {
+          "type": "string",
+          "maxLength": 180,
+          "description": "Optional exam room title."
+        },
+        "isBlocked": {
+          "type": "boolean",
+          "description": "Whether student session was blocked."
+        },
+        "timestamp": {
+          "type": "number",
+          "description": "Violation epoch timestamp in milliseconds."
+        },
+        "type": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Violation type label."
+        },
+        "penaltySeconds": {
+          "type": "number",
+          "description": "Penalty duration in seconds."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["id", "ownerId", "studentId", "studentName", "nisn", "kelas", "timestamp", "type", "penaltySeconds", "createdAt", "updatedAt"]
+    },
+    "RekapFormMeta": {
+      "title": "RekapFormMeta",
+      "description": "Google Form sync metadata, edit links, shuffle flags, and parsed item definitions.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Document ID matching sanitized metaKey."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of creator/owner."
+        },
+        "primaryAdminEmail": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Optional lowercase primary admin email."
+        },
+        "sharedEmails": {
+          "type": "array",
+          "description": "Optional allowlisted lowercase emails authorized to read/sync."
+        },
+        "metaKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Original form option key or formId."
+        },
+        "formId": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Linked Google Form ID."
+        },
+        "editUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Linked Google Form edit URL."
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 180,
+          "description": "Form title."
+        },
+        "lastSyncedAt": {
+          "type": "number",
+          "description": "Epoch timestamp of last response fetch."
+        },
+        "maxScore": {
+          "type": "number",
+          "description": "Maximum score from Google Form."
+        },
+        "shuffleQuestions": {
+          "type": "boolean",
+          "description": "Shuffle questions flag."
+        },
+        "shuffleOptions": {
+          "type": "boolean",
+          "description": "Shuffle options flag."
+        },
+        "items": {
+          "type": "array",
+          "description": "Question metadata items used for item analysis."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["id", "ownerId", "metaKey", "createdAt", "updatedAt"]
+    },
+    "TeacherDirectoryRecord": {
+      "title": "TeacherDirectoryRecord",
+      "description": "Non-secret teacher and supervisor directory record persisted in Firestore (passwords prohibited).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique teacher record ID."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Primary admin Firebase Auth UID."
+        },
+        "primaryAdminEmail": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Optional lowercase primary admin email."
+        },
+        "sharedEmails": {
+          "type": "array",
+          "description": "Optional allowlisted lowercase emails."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Teacher full name."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 160,
+          "description": "Teacher login email."
+        },
+        "subject": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Optional teaching subject."
+        },
+        "school": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Optional school name."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["Guru Mapel", "Admin Sekolah", "Pengawas"],
+          "description": "Teacher application role."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Aktif", "Nonaktif"],
+          "description": "Account status."
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Whether account is active."
+        },
+        "source": {
+          "type": "string",
+          "enum": ["portal_daftar", "pengaturan"],
+          "description": "Account creation source."
+        },
+        "tokenVersion": {
+          "type": "number",
+          "description": "Monotonic session version used to invalidate stale JWT sessions."
+        },
+        "disabledAt": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Optional ISO timestamp when account was deactivated."
+        },
+        "lastPasswordChangedAt": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Optional ISO timestamp of last password change."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["id", "ownerId", "name", "email", "role", "status", "isActive", "createdAt", "updatedAt"]
+    },
+    "SchoolPreference": {
+      "title": "SchoolPreference",
+      "description": "Synced non-secret UI and school operational preferences across devices.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Preferences document ID (primary)."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Creator Firebase Auth UID."
+        },
+        "dismissedLiveTokens": {
+          "type": "array",
+          "description": "Dismissed token codes in monitoring/nilai views."
+        },
+        "hiddenFormKeys": {
+          "type": "array",
+          "description": "Hidden form card keys in RekapNilaiView."
+        },
+        "utsSchedule": {
+          "type": "object",
+          "description": "School UTS exam schedule settings."
+        },
+        "printMeta": {
+          "type": "object",
+          "description": "Report printing signature and school metadata."
+        },
+        "autoArchiveConfig": {
+          "type": "object",
+          "description": "Auto archive preferences."
+        },
+        "driveBackupFolderUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Backup Google Drive folder URL."
+        },
+        "updatedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of last updater."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["id", "ownerId", "dismissedLiveTokens", "hiddenFormKeys", "updatedByUid", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/systemSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/SystemSettings" },
+      "description": "System configuration and single primary administrator registry."
+    },
+    "/webAppSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/WebAppSettings" },
+      "description": "Google Apps Script Web App & Code.gs configuration controlled exclusively by the Primary Admin."
+    },
+    "/allowedAccounts/{accountId}": {
+      "schema": { "$ref": "#/entities/AllowedAccount" },
+      "description": "Allowlist of authorized Google accounts managed by the primary administrator."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Non-PII teacher/admin workspace profiles."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Owner-isolated PII subcollection storing email addresses."
+    },
+    "/students/{studentId}": {
+      "schema": { "$ref": "#/entities/StudentRecord" },
+      "description": "Registered exam students scoped per school allowlist or owner."
+    },
+    "/questionBanks/{bankId}": {
+      "schema": { "$ref": "#/entities/QuestionBank" },
+      "description": "Question banks shared among school allowlisted teachers."
+    },
+    "/questionBanks/{bankId}/items/{itemId}": {
+      "schema": { "$ref": "#/entities/QuestionBankItem" },
+      "description": "Full question items belonging to a question bank."
+    },
+    "/exams/{examId}": {
+      "schema": { "$ref": "#/entities/ExamSession" },
+      "description": "Exam rooms and token configurations shared among school allowlisted teachers."
+    },
+    "/examResults/{resultId}": {
+      "schema": { "$ref": "#/entities/ExamResult" },
+      "description": "Student exam scores verified against parent exam documents."
+    },
+    "/activityLogs/{logId}": {
+      "schema": { "$ref": "#/entities/ActivityLog" },
+      "description": "Append-only security and operational audit logs."
+    },
+    "/manualForms/{formId}": {
+      "schema": { "$ref": "#/entities/ManualGoogleForm" },
+      "description": "Manually linked Google Forms synced across devices."
+    },
+    "/violations/{violationId}": {
+      "schema": { "$ref": "#/entities/StudentViolation" },
+      "description": "Anti-cheat violation logs synced across devices."
+    },
+    "/rekapMeta/{metaId}": {
+      "schema": { "$ref": "#/entities/RekapFormMeta" },
+      "description": "Form response sync timestamps, edit URLs, and item metadata."
+    },
+    "/teacherAccounts/{teacherId}": {
+      "schema": { "$ref": "#/entities/TeacherDirectoryRecord" },
+      "description": "Non-secret teacher and supervisor directory records."
+    },
+    "/schoolPreferences/{prefId}": {
+      "schema": { "$ref": "#/entities/SchoolPreference" },
+      "description": "School UI operational preferences synced across devices."
+    }
+  }
+}

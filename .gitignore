@@ -1,0 +1,13 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+.soalpintar-gas-settings.json
+.soalpintar-rooms.json
+.soalpintar-teachers.json
+.soalpintar-participants.json
+.soalpintar-device-logins.json
