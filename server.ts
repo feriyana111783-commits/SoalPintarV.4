@@ -5259,7 +5259,9 @@ app.post('/api/teachers/register', async (req: Request, res: Response) => {
     });
   }
 
-  const requestedRole: TeacherRole = role === 'Pengawas' ? 'Pengawas' : 'Guru Mapel';
+  // Public registration cannot grant privileged roles from client-supplied input.
+  // Pengawas access is granted only when an administrator has explicitly added
+  // the email to the allowlist with the Pengawas role.
   const duplicate = registeredTeachers.find((t) => t.email.toLowerCase() === cleanEmail);
   if (duplicate) {
     return res.status(409).json({
@@ -5286,7 +5288,7 @@ app.post('/api/teachers/register', async (req: Request, res: Response) => {
   const resolvedRole: TeacherRole =
     allowEntry && (allowEntry.role === 'Guru Mapel' || allowEntry.role === 'Pengawas')
       ? allowEntry.role
-      : requestedRole;
+      : 'Guru Mapel';
 
   const newTeacher: TeacherAccountRecord = {
     id: 'teacher-' + crypto.randomUUID(),
